@@ -1,10 +1,28 @@
-FROM ubuntu:18.04
-FROM python:3
-RUN apt-get update -y && apt-get install -y python-pip python-dev
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Установка системных зависимостей
 RUN apt-get update && \
-      apt-get -y install sudo
-WORKDIR .
-COPY requirements.txt requirements.txt
-RUN pip install -r requirements.txt
+    apt-get install -y --no-install-recommends \
+    bash \
+    git \
+    curl \
+    ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Копирование зависимостей
+COPY requirements.txt .
+
+# Установка Python-библиотек
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копирование проекта
 COPY . .
-CMD ["sudo","sh","docker_run_sript.sh"]
+
+# Разрешение запуска скрипта
+RUN chmod +x docker_run_sript.sh
+
+# Запуск приложения
+CMD ["bash", "./docker_run_sript.sh"]
