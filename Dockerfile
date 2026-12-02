@@ -1,28 +1,35 @@
 
-FROM python:3.11-slim
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Установка системных зависимостей
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    bash \
-    git \
+# Системные зависимости
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    python3-dev \
+    openjdk-17-jdk \
+    wget \
     curl \
-    ca-certificates && \
-    rm -rf /var/lib/apt/lists/*
+    unzip \
+    git \
+    bash \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
-# Копирование зависимостей
+# Копирование и установка Python-зависимостей
 COPY requirements.txt .
 
-# Установка Python-библиотек
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python3 -m pip install --no-cache-dir -r requirements.txt
 
 # Копирование проекта
 COPY . .
 
-# Разрешение запуска скрипта
-RUN chmod +x docker_run_sript.sh
+# Права на запуск
+RUN chmod +x android_sdk_tools_installer.sh
 
-# Запуск приложения
-CMD ["bash", "./docker_run_sript.sh"]
+# Запуск
+CMD ["bash", "-c", "bash android_sdk_tools_installer.sh && python3 apk_installer_script.py"]
